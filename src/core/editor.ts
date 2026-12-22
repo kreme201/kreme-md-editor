@@ -179,7 +179,7 @@ export class KremeEditor implements KremeEditorInstance {
   }
 
   public setEditable(editable: boolean): void {
-    this.tiptap.setEditable(editable);
+    this.tiptap.setEditable(editable, false);
     if (!editable) {
       this.bubbleMenu?.hide();
     }

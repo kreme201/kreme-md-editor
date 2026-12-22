@@ -2,7 +2,7 @@
 
 **노션(Notion) 스타일**의 편집 경험과 **모든 프론트엔드 프레임워크와의 높은 연동성**을 목표로 만든 Markdown 에디터입니다.
 
-Tiptap / ProseMirror 기반의 프레임워크 독립 코어를 중심으로, **Vanilla JS/TS**, **Web Component (`<kreme-md-editor>`)**, **React**, **Vue 3** 어댑터를 단일 패키지의 Subpath Exports로 제공합니다.
+Tiptap / ProseMirror 기반의 프레임워크 독립 코어를 중심으로, **Vanilla JS/TS**, **Web Component (`<kreme-md-editor>`)**, **React**, **Vue 3**, **Svelte 4/5** 어댑터를 단일 패키지의 Subpath Exports로 제공합니다.
 
 ## 주요 특징
 
@@ -15,6 +15,8 @@ Tiptap / ProseMirror 기반의 프레임워크 독립 코어를 중심으로, **
   - `kreme-md-editor/web-component` — Shadow DOM 기반 `<kreme-md-editor>` 커스텀 엘리먼트 (Svelte, Angular, Solid, HTMX, 일반 HTML 등 모든 환경에서 즉시 사용)
   - `kreme-md-editor/react` — React 18/19 컴포넌트 (`<KremeMdEditor />`) 및 `useKremeEditor` 훅
   - `kreme-md-editor/vue` — Vue 3 컴포넌트 (`v-model` 양방향 바인딩 지원)
+  - `kreme-md-editor/svelte` — Svelte 4/5 Action (`use:kremeEditor`) 및 Store (`createKremeStore`)
+  - `kreme-md-editor/svelte/KremeMdEditor.svelte` — Svelte 컴포넌트 (`bind:value` 양방향 바인딩 지원)
 - **양방향 Markdown I/O & 테마 커스터마이징**
   - `getMarkdown()` / `setMarkdown()`으로 GFM(체크리스트, 코드 펜스, 인용, `==하이라이트==` 포함)을 깔끔하게 변환합니다.
   - `light` / `dark` / `auto` 테마와 `--kreme-*` CSS 변수를 제공합니다.
@@ -113,6 +115,40 @@ const content = ref('# Vue 3 v-model 연동 예시');
 <template>
   <KremeMdEditor v-model="content" theme="light" />
 </template>
+```
+
+### 5. Svelte 4 / Svelte 5
+
+#### 방법 A: Svelte Action (`use:kremeEditor`) — Svelte 4 & Svelte 5(Runes 포함) 모두 권장
+
+```svelte
+<script lang="ts">
+  import { kremeEditor } from 'kreme-md-editor/svelte';
+  import 'kreme-md-editor/styles.css';
+
+  let markdown = $state('# Svelte 연동 예시'); // Svelte 4에서는 `let markdown = '# Svelte 연동 예시';`
+</script>
+
+<div
+  use:kremeEditor={{
+    value: markdown,
+    theme: 'light',
+    onChange: (next) => (markdown = next),
+  }}
+></div>
+```
+
+#### 방법 B: Svelte 컴포넌트 (`bind:value`)
+
+```svelte
+<script lang="ts">
+  import KremeMdEditor from 'kreme-md-editor/svelte/KremeMdEditor.svelte';
+  import 'kreme-md-editor/styles.css';
+
+  let markdown = '# Svelte 컴포넌트 연동';
+</script>
+
+<KremeMdEditor bind:value={markdown} theme="light" />
 ```
 
 ---

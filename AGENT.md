@@ -5,7 +5,7 @@
 ## 프로젝트 목표
 
 - **Notion 스타일 UX**: 슬래시 커맨드(`/`), 플로팅 툴바(Bubble Menu), 마크다운 단축키, 한글 IME 안정성, 깔끔한 타이포그래피와 라이트/다크 테마를 제공합니다.
-- **프레임워크 비종속 연동성**: Tiptap / ProseMirror v3 기반의 Vanilla TypeScript 코어를 단일 소스로 두고, Web Component(`<kreme-md-editor>`)와 React/Vue 어댑터를 단일 패키지의 Subpath Exports로 제공합니다.
+- **프레임워크 비종속 연동성**: Tiptap / ProseMirror v3 기반의 Vanilla TypeScript 코어를 단일 소스로 두고, Web Component(`<kreme-md-editor>`)와 React/Vue/Svelte 어댑터를 단일 패키지의 Subpath Exports로 제공합니다.
 
 ---
 
@@ -28,7 +28,11 @@ src/
 │   └── editor.css                # Notion 스타일 CSS (`--kreme-*` CSS Custom Properties)
 ├── web-component.ts              # `<kreme-md-editor>` Shadow DOM 커스텀 엘리먼트
 ├── react.ts                      # React 18/19 `<KremeMdEditor />` 및 `useKremeEditor`
-└── vue.ts                        # Vue 3 `KremeMdEditor` (`v-model` 지원)
+├── vue.ts                        # Vue 3 `KremeMdEditor` (`v-model` 지원)
+├── svelte.ts                     # Svelte 4/5 Action (`use:kremeEditor`) 및 Store (`createKremeStore`)
+└── svelte/
+    ├── KremeMdEditor.svelte      # Svelte `bind:value` 컴포넌트
+    └── KremeMdEditor.svelte.d.ts # Svelte 컴포넌트 타입 선언
 
 demo/                             # Vite 개발 서버용 인터랙티브 플레이그라운드
 tests/                            # Vitest + jsdom 단위/통합 테스트
@@ -52,7 +56,7 @@ tests/                            # Vitest + jsdom 단위/통합 테스트
 
 4. **CSS 번들링 및 `.d.ts` 청결성**
    - `src/index.ts`에 `.css` 파일을 직접 `import`하지 마세요 (`dist/index.d.ts`에 깨진 CSS 경로가 남는 것을 방지).
-   - `dist/styles.css`는 `vite.config.ts`의 `emitStylesCss()` 플러그인이 생성하며, `<kreme-md-editor>`는 `editor.css?inline`으로 Shadow DOM 내부에 직접 주입합니다.
+   - `dist/styles.css`, `dist/svelte/KremeMdEditor.svelte`, `dist/svelte/KremeMdEditor.svelte.d.ts`는 `vite.config.ts`의 `emitStaticAssets()` 플러그인이 생성하며, `<kreme-md-editor>`는 `editor.css?inline`으로 Shadow DOM 내부에 직접 주입합니다.
 
 5. **Markdown 양방향 일관성**
    - 새 블록이나 인라인 마크(예: Table, Callout, Image 등)를 추가할 때는 반드시 아래 세 곳을 함께 업데이트하고 라운드트립 테스트를 추가하세요:
@@ -61,8 +65,8 @@ tests/                            # Vitest + jsdom 단위/통합 테스트
      3. `src/markdown/serializer.ts` (Tiptap JSON → Markdown 직렬화)
 
 6. **프레임워크 어댑터 동기화 규칙**
-   - React(`src/react.ts`) 및 Vue(`src/vue.ts`) 어댑터는 `value`/`modelValue`, `theme`, `readOnly` prop 변경 시 에디터 인스턴스를 재생성하지 않고 `setMarkdown` / `setTheme` / `setEditable`로 동기화합니다.
-   - `react`와 `vue`는 `peerDependencies`(optional) 및 `vite.config.ts`의 `rollupOptions.external`로 유지합니다.
+   - React(`src/react.ts`), Vue(`src/vue.ts`), Svelte(`src/svelte.ts`) 어댑터는 `value`/`modelValue`, `theme`, `readOnly` prop/param 변경 시 에디터 인스턴스를 재생성하지 않고 `setMarkdown` / `setTheme` / `setEditable`로 동기화합니다.
+   - `react`, `vue`, `svelte`는 `peerDependencies`(optional) 및 `vite.config.ts`의 `rollupOptions.external`로 유지합니다.
 
 ---
 

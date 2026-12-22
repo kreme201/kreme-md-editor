@@ -2,15 +2,24 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 
-function emitStylesCss(): Plugin {
+function emitStaticAssets(): Plugin {
   return {
-    name: 'kreme-emit-styles-css',
+    name: 'kreme-emit-static-assets',
     generateBundle() {
-      const css = readFileSync(resolve(__dirname, 'src/styles/editor.css'), 'utf-8');
       this.emitFile({
         type: 'asset',
         fileName: 'styles.css',
-        source: css,
+        source: readFileSync(resolve(__dirname, 'src/styles/editor.css'), 'utf-8'),
+      });
+      this.emitFile({
+        type: 'asset',
+        fileName: 'svelte/KremeMdEditor.svelte',
+        source: readFileSync(resolve(__dirname, 'src/svelte/KremeMdEditor.svelte'), 'utf-8'),
+      });
+      this.emitFile({
+        type: 'asset',
+        fileName: 'svelte/KremeMdEditor.svelte.d.ts',
+        source: readFileSync(resolve(__dirname, 'src/svelte/KremeMdEditor.svelte.d.ts'), 'utf-8'),
       });
     },
   };
@@ -26,6 +35,7 @@ export default defineConfig(({ command }) => {
           'kreme-md-editor/web-component': resolve(__dirname, 'src/web-component.ts'),
           'kreme-md-editor/react': resolve(__dirname, 'src/react.ts'),
           'kreme-md-editor/vue': resolve(__dirname, 'src/vue.ts'),
+          'kreme-md-editor/svelte': resolve(__dirname, 'src/svelte.ts'),
           'kreme-md-editor': resolve(__dirname, 'src/index.ts'),
         },
       },
@@ -36,7 +46,7 @@ export default defineConfig(({ command }) => {
   }
 
   return {
-    plugins: [emitStylesCss()],
+    plugins: [emitStaticAssets()],
     build: {
       lib: {
         entry: {
@@ -44,13 +54,14 @@ export default defineConfig(({ command }) => {
           'web-component': resolve(__dirname, 'src/web-component.ts'),
           react: resolve(__dirname, 'src/react.ts'),
           vue: resolve(__dirname, 'src/vue.ts'),
+          svelte: resolve(__dirname, 'src/svelte.ts'),
         },
         formats: ['es', 'cjs'],
         fileName: (format, entryName) =>
           format === 'es' ? `${entryName}.js` : `${entryName}.cjs`,
       },
       rollupOptions: {
-        external: ['react', 'react/jsx-runtime', 'vue'],
+        external: ['react', 'react/jsx-runtime', 'vue', 'svelte'],
         output: {
           assetFileNames: (assetInfo) => {
             if (assetInfo.names?.some((n) => n.endsWith('.css'))) {

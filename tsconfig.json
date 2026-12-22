@@ -20,6 +20,7 @@
       "kreme-md-editor/web-component": ["./src/web-component.ts"],
       "kreme-md-editor/react": ["./src/react.ts"],
       "kreme-md-editor/vue": ["./src/vue.ts"],
+      "kreme-md-editor/svelte": ["./src/svelte.ts"],
       "kreme-md-editor/styles.css": ["./src/styles/editor.css"]
     }
   },

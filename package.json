@@ -23,6 +23,7 @@
     "web-component",
     "react",
     "vue",
+    "svelte",
     "framework-agnostic",
     "slash-command"
   ],
@@ -55,6 +56,16 @@
       "import": "./dist/vue.js",
       "require": "./dist/vue.cjs"
     },
+    "./svelte": {
+      "types": "./dist/svelte.d.ts",
+      "import": "./dist/svelte.js",
+      "require": "./dist/svelte.cjs"
+    },
+    "./svelte/KremeMdEditor.svelte": {
+      "types": "./dist/svelte/KremeMdEditor.svelte.d.ts",
+      "svelte": "./dist/svelte/KremeMdEditor.svelte",
+      "default": "./dist/svelte/KremeMdEditor.svelte"
+    },
     "./styles.css": "./dist/styles.css"
   },
   "scripts": {
@@ -80,10 +91,14 @@
   },
   "peerDependencies": {
     "react": ">=18.0.0",
+    "svelte": ">=4.0.0",
     "vue": ">=3.3.0"
   },
   "peerDependenciesMeta": {
     "react": {
+      "optional": true
+    },
+    "svelte": {
       "optional": true
     },
     "vue": {
