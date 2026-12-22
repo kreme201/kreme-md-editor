@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>kreme-md-editor — Notion-style Markdown Editor Playground</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div id="app" class="app-shell" data-theme="light">
+      <header class="topbar">
+        <div class="topbar-left">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <strong class="brand-name">kreme-md-editor</strong>
+          <span class="brand-badge">Playground</span>
+        </div>
+
+        <div class="topbar-controls">
+          <div class="segmented" role="group" aria-label="Integration Mode">
+            <button id="mode-vanilla" type="button" class="seg-btn is-active">Vanilla JS</button>
+            <button id="mode-wc" type="button" class="seg-btn">&lt;kreme-md-editor&gt;</button>
+          </div>
+
+          <button id="toggle-readonly" type="button" class="ctrl-btn">편집 가능</button>
+          <button id="toggle-markdown" type="button" class="ctrl-btn is-active">Markdown 패널</button>
+          <button id="toggle-theme" type="button" class="ctrl-btn">다크 모드</button>
+          <button id="copy-md" type="button" class="ctrl-btn ctrl-primary">Markdown 복사</button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="editor-pane">
+          <div class="page-frame">
+            <div class="page-hint">
+              빈 줄에서 <code>/</code>를 입력해 블록을 추가하거나, 텍스트를 드래그해 플로팅 툴바를 열어보세요.
+            </div>
+            <div id="editor-mount"></div>
+          </div>
+        </section>
+
+        <aside id="markdown-pane" class="markdown-pane">
+          <div class="pane-header">
+            <span>Live Markdown (양방향 동기화)</span>
+            <button id="apply-md" type="button" class="mini-btn">에디터에 반영</button>
+          </div>
+          <textarea id="markdown-output" class="markdown-textarea" spellcheck="false"></textarea>
+        </aside>
+      </main>
+    </div>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
