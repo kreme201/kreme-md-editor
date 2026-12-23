@@ -4,6 +4,10 @@
 
 Tiptap / ProseMirror 기반의 프레임워크 독립 코어를 중심으로, **Vanilla JS/TS**, **Web Component (`<kreme-md-editor>`)**, **React**, **Vue 3**, **Svelte 4/5** 어댑터를 단일 패키지의 Subpath Exports로 제공합니다.
 
+<p align="center">
+  <img src="./docs/demo.gif" alt="kreme-md-editor demo" width="100%" />
+</p>
+
 ## 주요 특징
 
 - **Notion 스타일 UX**

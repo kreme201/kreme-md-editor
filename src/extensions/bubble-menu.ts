@@ -405,6 +405,7 @@ export class BubbleMenuController {
     const height = Math.max(1, bottom - top);
 
     const virtualEl: VirtualElement = {
+      contextElement: this.container,
       getBoundingClientRect: () => ({
         x: left,
         y: top,
@@ -419,6 +420,7 @@ export class BubbleMenuController {
     };
 
     void computePosition(virtualEl, this.barEl, {
+      strategy: 'absolute',
       placement: 'top',
       middleware: [
         offset(10),

@@ -164,14 +164,14 @@
   padding-left: 0.15em;
 }
 
-.kreme-editor-content .ProseMirror ul[data-type="taskList"] li[data-type="taskItem"] {
+.kreme-editor-content .ProseMirror ul[data-type="taskList"] > li {
   display: flex;
   align-items: flex-start;
   gap: 0.55em;
   margin: 0.25em 0;
 }
 
-.kreme-editor-content .ProseMirror ul[data-type="taskList"] li[data-type="taskItem"] > label {
+.kreme-editor-content .ProseMirror ul[data-type="taskList"] > li > label {
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
@@ -180,7 +180,7 @@
   cursor: pointer;
 }
 
-.kreme-editor-content .ProseMirror ul[data-type="taskList"] li[data-type="taskItem"] > label input[type="checkbox"] {
+.kreme-editor-content .ProseMirror ul[data-type="taskList"] > li > label input[type="checkbox"] {
   appearance: none;
   -webkit-appearance: none;
   width: 16px;
@@ -194,16 +194,16 @@
   transition: background-color 120ms ease, border-color 120ms ease;
 }
 
-.kreme-editor-content .ProseMirror ul[data-type="taskList"] li[data-type="taskItem"] > label input[type="checkbox"]:hover {
+.kreme-editor-content .ProseMirror ul[data-type="taskList"] > li > label input[type="checkbox"]:hover {
   border-color: var(--kreme-accent);
 }
 
-.kreme-editor-content .ProseMirror ul[data-type="taskList"] li[data-type="taskItem"] > label input[type="checkbox"]:checked {
+.kreme-editor-content .ProseMirror ul[data-type="taskList"] > li > label input[type="checkbox"]:checked {
   background-color: var(--kreme-accent);
   border-color: var(--kreme-accent);
 }
 
-.kreme-editor-content .ProseMirror ul[data-type="taskList"] li[data-type="taskItem"] > label input[type="checkbox"]:checked::after {
+.kreme-editor-content .ProseMirror ul[data-type="taskList"] > li > label input[type="checkbox"]:checked::after {
   content: "";
   position: absolute;
   left: 4px;
@@ -215,12 +215,12 @@
   transform: rotate(45deg);
 }
 
-.kreme-editor-content .ProseMirror ul[data-type="taskList"] li[data-type="taskItem"] > div {
+.kreme-editor-content .ProseMirror ul[data-type="taskList"] > li > div {
   flex: 1 1 auto;
   min-width: 0;
 }
 
-.kreme-editor-content .ProseMirror ul[data-type="taskList"] li[data-checked="true"] > div {
+.kreme-editor-content .ProseMirror ul[data-type="taskList"] > li[data-checked="true"] > div {
   color: var(--kreme-text-muted);
   text-decoration: line-through;
 }

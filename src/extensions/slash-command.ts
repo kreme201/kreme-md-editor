@@ -172,9 +172,11 @@ export function createSlashCommandExtension(options: SlashCommandExtensionOption
 
               const virtualEl: VirtualElement = {
                 getBoundingClientRect: () => rect,
+                contextElement: options.container,
               };
 
               void computePosition(virtualEl, menuEl, {
+                strategy: 'absolute',
                 placement: 'bottom-start',
                 middleware: [
                   offset(8),
