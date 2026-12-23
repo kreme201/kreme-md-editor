@@ -7,7 +7,7 @@
   "author": "kreme201",
   "repository": {
     "type": "git",
-    "url": "https://github.com/kreme201/kreme-md-editor.git"
+    "url": "git+https://github.com/kreme201/kreme-md-editor.git"
   },
   "homepage": "https://github.com/kreme201/kreme-md-editor#readme",
   "bugs": {
