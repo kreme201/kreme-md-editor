@@ -61,7 +61,16 @@ export default defineConfig(({ command }) => {
           format === 'es' ? `${entryName}.js` : `${entryName}.cjs`,
       },
       rollupOptions: {
-        external: ['react', 'react/jsx-runtime', 'vue', 'svelte'],
+        external: [
+          /^@tiptap\/.*/,
+          /^@floating-ui\/.*/,
+          /^prosemirror-.*/,
+          'marked',
+          'react',
+          'react/jsx-runtime',
+          'vue',
+          'svelte',
+        ],
         output: {
           assetFileNames: (assetInfo) => {
             if (assetInfo.names?.some((n) => n.endsWith('.css'))) {
