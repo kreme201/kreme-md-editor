@@ -63,7 +63,6 @@ const TURN_INTO_OPTIONS: TurnIntoOption[] = [
 interface FormatAction {
   id: string;
   label: string;
-  title: string;
   icon: string;
   isActive: (editor: Editor) => boolean;
   toggle: (editor: Editor) => void;
@@ -73,7 +72,6 @@ const FORMAT_ACTIONS: FormatAction[] = [
   {
     id: 'bold',
     label: 'Bold',
-    title: 'Bold (⌘B)',
     icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"/></svg>`,
     isActive: (e) => e.isActive('bold'),
     toggle: (e) => e.chain().focus().toggleBold().run(),
@@ -81,7 +79,6 @@ const FORMAT_ACTIONS: FormatAction[] = [
   {
     id: 'italic',
     label: 'Italic',
-    title: 'Italic (⌘I)',
     icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" x2="10" y1="4" y2="4"/><line x1="14" x2="5" y1="20" y2="20"/><line x1="15" x2="9" y1="4" y2="20"/></svg>`,
     isActive: (e) => e.isActive('italic'),
     toggle: (e) => e.chain().focus().toggleItalic().run(),
@@ -89,7 +86,6 @@ const FORMAT_ACTIONS: FormatAction[] = [
   {
     id: 'underline',
     label: 'Underline',
-    title: 'Underline (⌘U)',
     icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v6a6 6 0 0 0 12 0V4"/><line x1="4" x2="20" y1="20" y2="20"/></svg>`,
     isActive: (e) => e.isActive('underline'),
     toggle: (e) => e.chain().focus().toggleUnderline().run(),
@@ -97,15 +93,13 @@ const FORMAT_ACTIONS: FormatAction[] = [
   {
     id: 'strike',
     label: 'Strikethrough',
-    title: 'Strikethrough',
     icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4H9a3 3 0 0 0-2.83 4"/><path d="M14 12a4 4 0 0 1 0 8H6"/><line x1="4" x2="20" y1="12" y2="12"/></svg>`,
     isActive: (e) => e.isActive('strike'),
     toggle: (e) => e.chain().focus().toggleStrike().run(),
   },
   {
     id: 'code',
-    label: 'Inline code',
-    title: 'Code (⌘E)',
+    label: 'Code',
     icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`,
     isActive: (e) => e.isActive('code'),
     toggle: (e) => e.chain().focus().toggleCode().run(),
@@ -113,7 +107,6 @@ const FORMAT_ACTIONS: FormatAction[] = [
   {
     id: 'highlight',
     label: 'Highlight',
-    title: 'Highlight',
     icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>`,
     isActive: (e) => e.isActive('highlight'),
     toggle: (e) => e.chain().focus().toggleHighlight().run(),
@@ -205,7 +198,7 @@ export class BubbleMenuController {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'kreme-bubble-btn kreme-bubble-icon-btn';
-      btn.title = action.title;
+      btn.dataset.tooltip = action.label;
       btn.setAttribute('aria-label', action.label);
       btn.innerHTML = action.icon;
       btn.addEventListener('mousedown', (e) => {
@@ -224,7 +217,7 @@ export class BubbleMenuController {
     this.linkBtn = document.createElement('button');
     this.linkBtn.type = 'button';
     this.linkBtn.className = 'kreme-bubble-btn kreme-bubble-icon-btn';
-    this.linkBtn.title = 'Link';
+    this.linkBtn.dataset.tooltip = 'Link';
     this.linkBtn.setAttribute('aria-label', 'Link');
     this.linkBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`;
     this.linkBtn.addEventListener('mousedown', (e) => {
@@ -264,7 +257,7 @@ export class BubbleMenuController {
     this.unlinkBtn = document.createElement('button');
     this.unlinkBtn.type = 'button';
     this.unlinkBtn.className = 'kreme-bubble-btn kreme-bubble-icon-btn';
-    this.unlinkBtn.title = 'Remove link';
+    this.unlinkBtn.dataset.tooltip = 'Remove link';
     this.unlinkBtn.setAttribute('aria-label', 'Remove link');
     this.unlinkBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
     this.unlinkBtn.addEventListener('mousedown', (e) => {

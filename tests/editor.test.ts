@@ -57,4 +57,30 @@ describe('KremeEditor core', () => {
     expect(todo?.keywords).toContain('할일');
     expect(todo?.keywords).toContain('todo');
   });
+
+  it('attaches simple hover tooltips to bubble menu inline format buttons', () => {
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+
+    const editor = new KremeEditor({ element: host, value: 'Hello world' });
+    const iconButtons = Array.from(
+      host.querySelectorAll<HTMLButtonElement>('.kreme-bubble-menu .kreme-bubble-icon-btn'),
+    );
+
+    const tooltips = iconButtons.map((btn) => btn.dataset.tooltip);
+    expect(tooltips).toEqual([
+      'Bold',
+      'Italic',
+      'Underline',
+      'Strikethrough',
+      'Code',
+      'Highlight',
+      'Link',
+      'Remove link',
+    ]);
+    // Avoid native browser double tooltips
+    expect(iconButtons.every((btn) => !btn.hasAttribute('title'))).toBe(true);
+
+    editor.destroy();
+  });
 });

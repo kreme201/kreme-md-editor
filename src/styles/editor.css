@@ -24,6 +24,9 @@
   --kreme-popover-bg: #ffffff;
   --kreme-popover-border: rgba(55, 53, 47, 0.12);
   --kreme-popover-shadow: 0 8px 24px rgba(15, 15, 15, 0.1), 0 1px 3px rgba(15, 15, 15, 0.06);
+  --kreme-tooltip-bg: #1f1f1f;
+  --kreme-tooltip-text: #ffffff;
+  --kreme-tooltip-border: transparent;
   --kreme-radius: 8px;
   --kreme-padding-x: 24px;
   --kreme-padding-y: 20px;
@@ -65,6 +68,9 @@
   --kreme-popover-bg: #252525;
   --kreme-popover-border: rgba(255, 255, 255, 0.12);
   --kreme-popover-shadow: 0 10px 28px rgba(0, 0, 0, 0.48), 0 1px 4px rgba(0, 0, 0, 0.3);
+  --kreme-tooltip-bg: #111111;
+  --kreme-tooltip-text: rgba(255, 255, 255, 0.92);
+  --kreme-tooltip-border: rgba(255, 255, 255, 0.14);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -86,6 +92,9 @@
     --kreme-popover-bg: #252525;
     --kreme-popover-border: rgba(255, 255, 255, 0.12);
     --kreme-popover-shadow: 0 10px 28px rgba(0, 0, 0, 0.48), 0 1px 4px rgba(0, 0, 0, 0.3);
+    --kreme-tooltip-bg: #111111;
+    --kreme-tooltip-text: rgba(255, 255, 255, 0.92);
+    --kreme-tooltip-border: rgba(255, 255, 255, 0.14);
   }
 }
 
@@ -420,6 +429,7 @@
 }
 
 .kreme-bubble-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -435,6 +445,36 @@
   font-weight: 500;
   cursor: pointer;
   transition: background-color 80ms ease, color 80ms ease;
+}
+
+.kreme-bubble-btn[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 7px);
+  left: 50%;
+  transform: translateX(-50%) translateY(2px);
+  padding: 4px 7px;
+  border-radius: 5px;
+  border: 1px solid var(--kreme-tooltip-border);
+  background: var(--kreme-tooltip-bg);
+  color: var(--kreme-tooltip-text);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 110ms ease, transform 110ms ease;
+  z-index: 80;
+}
+
+.kreme-bubble-btn[data-tooltip]:hover::after,
+.kreme-bubble-btn[data-tooltip]:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
 }
 
 .kreme-bubble-btn:hover {
