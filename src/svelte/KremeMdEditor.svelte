@@ -4,6 +4,8 @@
     KremeChangeEvent,
     KremeEditor,
     KremeEditorInstance,
+    KremeImageAttrs,
+    KremeImageUploadHandler,
     KremeTheme,
     SlashCommandItem,
   } from 'kreme-md-editor';
@@ -17,6 +19,8 @@
   export let slashItems: SlashCommandItem[] | undefined = undefined;
   export let bubbleMenu = true;
   export let minHeight: string | undefined = undefined;
+  export let onImageUpload: KremeImageUploadHandler | undefined = undefined;
+  export let onImageUploadError: ((error: Error, file: File) => void) | undefined = undefined;
   export let onChange: ((markdown: string, detail: KremeChangeEvent) => void) | undefined =
     undefined;
   export let onReady: ((editor: KremeEditorInstance) => void) | undefined = undefined;
@@ -40,6 +44,18 @@
 
   export function getJSON() {
     return editorInstance?.getJSON() ?? null;
+  }
+
+  export function insertImage(attrs: KremeImageAttrs): void {
+    editorInstance?.insertImage(attrs);
+  }
+
+  export function uploadImage(file: File): Promise<void> {
+    return editorInstance?.uploadImage(file) ?? Promise.resolve();
+  }
+
+  export function openImagePicker(): void {
+    editorInstance?.openImagePicker();
   }
 
   export function focus(position?: 'start' | 'end' | boolean): void {
@@ -76,6 +92,8 @@
     slashItems,
     bubbleMenu,
     minHeight,
+    onImageUpload,
+    onImageUploadError,
     onChange: handleChange,
     onReady: handleReady,
     onFocus,

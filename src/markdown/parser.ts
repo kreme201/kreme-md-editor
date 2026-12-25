@@ -64,6 +64,17 @@ function convertTaskListsToTiptap(html: string): string {
     }
   }
 
+  // Unwrap standalone <p><img ...></p> so block-level Image nodes do not leave empty paragraphs
+  const paragraphs = Array.from(root.querySelectorAll('p'));
+  for (const p of paragraphs) {
+    const meaningfulNodes = Array.from(p.childNodes).filter(
+      (node) => !(node.nodeType === Node.TEXT_NODE && !node.textContent?.trim()),
+    );
+    if (meaningfulNodes.length === 1 && meaningfulNodes[0].nodeName === 'IMG') {
+      p.replaceWith(meaningfulNodes[0]);
+    }
+  }
+
   return root.innerHTML;
 }
 

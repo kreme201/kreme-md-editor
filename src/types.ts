@@ -18,6 +18,37 @@ export interface SlashCommandItem {
   command: (ctx: SlashCommandContext) => void;
 }
 
+export interface KremeImageAttrs {
+  src: string;
+  alt?: string;
+  title?: string;
+}
+
+export interface KremeImageUploadResult {
+  src: string;
+  alt?: string;
+  title?: string;
+}
+
+/**
+ * Custom image upload callback (e.g. AJAX / fetch / S3 upload).
+ * Return the uploaded image URL string or `{ src, alt?, title? }`.
+ * Returning `null` or `undefined` cancels automatic insertion.
+ */
+export type KremeImageUploadHandler = (
+  file: File,
+) =>
+  | string
+  | KremeImageUploadResult
+  | null
+  | undefined
+  | Promise<string | KremeImageUploadResult | null | undefined>;
+
+export interface KremeImageUploadErrorEvent {
+  error: Error;
+  file: File;
+}
+
 export interface KremeChangeEvent {
   markdown: string;
   html: string;
@@ -45,6 +76,13 @@ export interface KremeEditorOptions {
   bubbleMenu?: boolean;
   /** Minimum height of the editable surface (CSS value, e.g. '240px') */
   minHeight?: string;
+  /**
+   * Custom image upload handler (e.g. AJAX upload).
+   * When omitted, images are embedded directly as base64 Data URLs.
+   */
+  onImageUpload?: KremeImageUploadHandler;
+  /** Fired when an image upload or Data URL conversion fails */
+  onImageUploadError?: (error: Error, file: File) => void;
   /** Fired whenever the document content changes */
   onChange?: (event: KremeChangeEvent) => void;
   /** Fired once the editor is initialized */
@@ -60,6 +98,7 @@ export interface KremeEditorEventMap {
   ready: KremeEditorInstance;
   focus: void;
   blur: void;
+  'image-upload-error': KremeImageUploadErrorEvent;
 }
 
 export interface KremeEditorInstance {
@@ -71,6 +110,10 @@ export interface KremeEditorInstance {
   setHTML(html: string, options?: { emitUpdate?: boolean }): void;
   getJSON(): JSONContent;
   setJSON(json: JSONContent, options?: { emitUpdate?: boolean }): void;
+  insertImage(attrs: KremeImageAttrs): void;
+  uploadImage(file: File): Promise<void>;
+  openImagePicker(): void;
+  setImageUploadHandler(handler: KremeImageUploadHandler | undefined): void;
   setTheme(theme: KremeTheme): void;
   getTheme(): KremeTheme;
   setEditable(editable: boolean): void;

@@ -3,6 +3,8 @@ import type {
   KremeChangeEvent,
   KremeEditor,
   KremeEditorInstance,
+  KremeImageAttrs,
+  KremeImageUploadHandler,
   KremeTheme,
   SlashCommandItem,
 } from '../types';
@@ -19,6 +21,8 @@ export interface KremeMdEditorSvelteProps {
   minHeight?: string;
   class?: string;
   style?: string;
+  onImageUpload?: KremeImageUploadHandler;
+  onImageUploadError?: (error: Error, file: File) => void;
   onChange?: (markdown: string, detail: KremeChangeEvent) => void;
   onReady?: (editor: KremeEditorInstance) => void;
   onFocus?: () => void;
@@ -30,6 +34,9 @@ export interface KremeMdEditorSvelteExports {
   setMarkdown(markdown: string, options?: { emitUpdate?: boolean }): void;
   getHTML(): string;
   getJSON(): JSONContent | null;
+  insertImage(attrs: KremeImageAttrs): void;
+  uploadImage(file: File): Promise<void>;
+  openImagePicker(): void;
   focus(position?: 'start' | 'end' | boolean): void;
   blur(): void;
   getEditor(): KremeEditor | null;

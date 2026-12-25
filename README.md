@@ -11,7 +11,8 @@ Tiptap / ProseMirror 기반의 프레임워크 독립 코어를 중심으로, **
 ## 주요 특징
 
 - **Notion 스타일 UX**
-  - **슬래시 커맨드 (`/`)**: 빈 줄에서 `/`를 입력해 제목, 할 일 목록, 글머리/번호 목록, 인용구, 코드 블록, 구분선을 빠르게 삽입할 수 있습니다. (한국어·영어 키워드 검색 지원)
+  - **슬래시 커맨드 (`/`)**: 빈 줄에서 `/`를 입력해 제목, 할 일 목록, 글머리/번호 목록, 인용구, 코드 블록, 구분선, **이미지**를 빠르게 삽입할 수 있습니다. (한국어·영어 키워드 검색 지원)
+  - **이미지 등록 (기본 Base64 + AJAX 커스텀 콜백)**: `/image` 팝오버, 드래그 앤 드롭, 클립보드 붙여넣기(`⌘V`)를 지원합니다. 별도 설정 없이 기본으로 Data URL(base64)이 삽입되며, `onImageUpload` 콜백으로 서버 AJAX 업로드 URL을 반환할 수 있습니다.
   - **플로팅 툴바 (Bubble Menu)**: 텍스트를 선택하면 블록 변환(`Turn into`), 굵게, 기울임, 밑줄, 취소선, 인라인 코드, 하이라이트, 링크 편집 UI가 나타납니다.
   - **마크다운 단축키**: `#`, `##`, `-`, `1.`, `>`, ```` ``` ```` 등 실시간 마크다운 입력과 한글 IME를 안정적으로 지원합니다.
 - **프레임워크 비종속 설계**
@@ -153,6 +154,59 @@ const content = ref('# Vue 3 v-model 연동 예시');
 </script>
 
 <KremeMdEditor bind:value={markdown} theme="light" />
+```
+
+---
+
+## 이미지 등록 & AJAX 업로드 커스터마이징
+
+이미지 파일은 **슬래시 커맨드(`/image` 또는 `/이미지`)**, **드래그 앤 드롭**, **클립보드 붙여넣기(`⌘V`)**, 또는 `editor.openImagePicker()` / `editor.uploadImage(file)` 메서드로 등록할 수 있습니다.
+
+- **기본 동작 (옵션 미지정)**: `FileReader.readAsDataURL`을 사용해 base64 Data URL을 문서에 바로 삽입합니다.
+- **AJAX 업로드 커스터마이징**: `onImageUpload` 콜백을 전달하면 서버 업로드 후 반환한 URL(문자열 또는 `{ src, alt?, title? }`)이 삽입됩니다. (`null` 반환 시 자동 삽입 취소)
+
+### Vanilla JS / React / Vue / Svelte 공통 (`onImageUpload`)
+
+```ts
+const editor = new KremeEditor({
+  element: document.querySelector('#editor')!,
+  onImageUpload: async (file) => {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const res = await fetch('/api/uploads/images', {
+      method: 'POST',
+      body: formData,
+    });
+    if (!res.ok) throw new Error('이미지 업로드 실패');
+
+    const { url } = await res.json();
+    return { src: url, alt: file.name };
+  },
+  onImageUploadError: (error, file) => {
+    console.error(`${file.name} 업로드 실패:`, error);
+  },
+});
+```
+
+### Web Component (`<kreme-md-editor>`)에서 이벤트로 처리하기
+
+프로퍼티(`el.onImageUpload = async (file) => url`) 또는 취소 가능한 `image-upload` 커스텀 이벤트를 사용할 수 있습니다.
+
+```js
+const el = document.querySelector('kreme-md-editor');
+
+el.addEventListener('image-upload', async (event) => {
+  event.preventDefault(); // 기본 base64 삽입 비활성화
+  const { file, insert } = event.detail;
+
+  const formData = new FormData();
+  formData.append('file', file);
+  const res = await fetch('/api/uploads/images', { method: 'POST', body: formData });
+  const { url } = await res.json();
+
+  insert({ src: url, alt: file.name });
+});
 ```
 
 ---

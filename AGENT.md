@@ -19,7 +19,8 @@ src/
 │   └── editor.ts                 # 프레임워크 독립 `KremeEditor` 클래스
 ├── extensions/
 │   ├── slash-command.ts          # '/' 슬래시 커맨드 (Tiptap Suggestion + Floating UI)
-│   └── bubble-menu.ts            # 텍스트 선택 시 플로팅 툴바 (`BubbleMenuController`)
+│   ├── bubble-menu.ts            # 텍스트 선택 시 플로팅 툴바 (`BubbleMenuController`)
+│   └── image-upload.ts           # 이미지 업로드(기본 Base64 + `onImageUpload` 콜백), 드롭/붙여넣기, 팝오버
 ├── markdown/
 │   ├── parser.ts                 # GFM Markdown -> Tiptap HTML (`marked` + TaskList / `==highlight==`)
 │   ├── serializer.ts             # ProseMirror/Tiptap JSON -> GFM Markdown 직렬화
@@ -47,7 +48,7 @@ tests/                            # Vitest + jsdom 단위/통합 테스트
    - 모든 편집 기능과 확장 UI는 Vanilla DOM + Tiptap 코어만으로 동작해야 합니다.
 
 2. **Shadow DOM 호환 팝오버 배치**
-   - `slash-command.ts`와 `bubble-menu.ts`의 플로팅 UI는 `document.body`가 아니라 에디터 루트 요소(`.kreme-editor`) 내부에 마운트해야 합니다.
+   - `slash-command.ts`, `bubble-menu.ts`, `image-upload.ts`의 플로팅 UI(팝오버/토스트)는 `document.body`가 아니라 에디터 루트 요소(`.kreme-editor`) 내부에 마운트해야 합니다.
    - `<kreme-md-editor>`가 Shadow DOM을 사용하므로, 루트 내부 마운트를 유지해야 라이트 DOM과 Shadow DOM 모두에서 동일한 스타일과 위치 계산(`@floating-ui/dom`)이 보장됩니다.
 
 3. **Tiptap v3 `StarterKit` 구성 주의**

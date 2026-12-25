@@ -1,6 +1,7 @@
 import { Extension, type Editor, type Range } from '@tiptap/core';
 import Suggestion, { type SuggestionProps, type SuggestionKeyDownProps } from '@tiptap/suggestion';
 import { computePosition, flip, offset, shift, type VirtualElement } from '@floating-ui/dom';
+import { OPEN_IMAGE_POPOVER_EVENT } from './image-upload';
 import type { SlashCommandItem } from '../types';
 
 export const DEFAULT_SLASH_ITEMS: SlashCommandItem[] = [
@@ -121,6 +122,18 @@ export const DEFAULT_SLASH_ITEMS: SlashCommandItem[] = [
     shortcut: '---',
     command: ({ editor, range }) => {
       editor.chain().focus().deleteRange(range).setHorizontalRule().run();
+    },
+  },
+  {
+    id: 'image',
+    title: 'Image',
+    description: '이미지 파일 업로드 또는 URL 삽입',
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>`,
+    keywords: ['image', 'img', 'photo', 'picture', 'upload', '이미지', '사진', '그림', '업로드'],
+    group: 'Media',
+    command: ({ editor, range }) => {
+      editor.chain().focus().deleteRange(range).run();
+      editor.view.dom.dispatchEvent(new CustomEvent(OPEN_IMAGE_POPOVER_EVENT, { bubbles: true }));
     },
   },
 ];

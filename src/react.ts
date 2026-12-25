@@ -13,6 +13,9 @@ import { KremeEditor } from './core/editor';
 import type {
   KremeChangeEvent,
   KremeEditorInstance,
+  KremeImageAttrs,
+  KremeImageUploadHandler,
+  KremeImageUploadResult,
   KremeTheme,
   SlashCommandItem,
 } from './types';
@@ -32,6 +35,9 @@ export interface KremeMdEditorProps {
   minHeight?: string;
   className?: string;
   style?: CSSProperties;
+  /** Custom image upload handler (e.g. AJAX). Defaults to base64 Data URL when omitted. */
+  onImageUpload?: KremeImageUploadHandler;
+  onImageUploadError?: (error: Error, file: File) => void;
   onChange?: (markdown: string, detail: KremeChangeEvent) => void;
   onReady?: (editor: KremeEditorInstance) => void;
   onFocus?: () => void;
@@ -43,6 +49,9 @@ export interface KremeMdEditorRef {
   setMarkdown(markdown: string, options?: { emitUpdate?: boolean }): void;
   getHTML(): string;
   getJSON(): JSONContent | null;
+  insertImage(attrs: KremeImageAttrs): void;
+  uploadImage(file: File): Promise<void>;
+  openImagePicker(): void;
   focus(position?: 'start' | 'end' | boolean): void;
   blur(): void;
   getEditor(): KremeEditor | null;
@@ -63,6 +72,8 @@ export const KremeMdEditor = forwardRef<KremeMdEditorRef, KremeMdEditorProps>(
       minHeight,
       className,
       style,
+      onImageUpload,
+      onImageUploadError,
       onChange,
       onReady,
       onFocus,
@@ -72,8 +83,22 @@ export const KremeMdEditor = forwardRef<KremeMdEditorRef, KremeMdEditorProps>(
     const hostRef = useRef<HTMLDivElement | null>(null);
     const editorRef = useRef<KremeEditor | null>(null);
 
-    const callbacksRef = useRef({ onChange, onReady, onFocus, onBlur });
-    callbacksRef.current = { onChange, onReady, onFocus, onBlur };
+    const callbacksRef = useRef({
+      onImageUpload,
+      onImageUploadError,
+      onChange,
+      onReady,
+      onFocus,
+      onBlur,
+    });
+    callbacksRef.current = {
+      onImageUpload,
+      onImageUploadError,
+      onChange,
+      onReady,
+      onFocus,
+      onBlur,
+    };
 
     useEffect(() => {
       const host = hostRef.current;
@@ -90,6 +115,12 @@ export const KremeMdEditor = forwardRef<KremeMdEditorRef, KremeMdEditorProps>(
         slashItems,
         bubbleMenu,
         minHeight,
+        onImageUpload: callbacksRef.current.onImageUpload
+          ? (file) => callbacksRef.current.onImageUpload!(file)
+          : undefined,
+        onImageUploadError: (error, file) => {
+          callbacksRef.current.onImageUploadError?.(error, file);
+        },
         onChange: (detail) => {
           callbacksRef.current.onChange?.(detail.markdown, detail);
         },
@@ -129,6 +160,12 @@ export const KremeMdEditor = forwardRef<KremeMdEditorRef, KremeMdEditorProps>(
       editorRef.current?.setEditable(!readOnly);
     }, [readOnly]);
 
+    useEffect(() => {
+      editorRef.current?.setImageUploadHandler(
+        onImageUpload ? (file) => callbacksRef.current.onImageUpload!(file) : undefined,
+      );
+    }, [onImageUpload]);
+
     useImperativeHandle(
       ref,
       () => ({
@@ -136,6 +173,9 @@ export const KremeMdEditor = forwardRef<KremeMdEditorRef, KremeMdEditorProps>(
         setMarkdown: (md, opts) => editorRef.current?.setMarkdown(md, opts),
         getHTML: () => editorRef.current?.getHTML() ?? '',
         getJSON: () => editorRef.current?.getJSON() ?? null,
+        insertImage: (attrs) => editorRef.current?.insertImage(attrs),
+        uploadImage: (file) => editorRef.current?.uploadImage(file) ?? Promise.resolve(),
+        openImagePicker: () => editorRef.current?.openImagePicker(),
         focus: (pos) => editorRef.current?.focus(pos),
         blur: () => editorRef.current?.blur(),
         getEditor: () => editorRef.current,
@@ -177,6 +217,10 @@ export function useKremeEditor(
       slashItems: options.slashItems,
       bubbleMenu: options.bubbleMenu ?? true,
       minHeight: options.minHeight,
+      onImageUpload: options.onImageUpload
+        ? (file) => callbacksRef.current.onImageUpload!(file)
+        : undefined,
+      onImageUploadError: (error, file) => callbacksRef.current.onImageUploadError?.(error, file),
       onChange: (detail) => callbacksRef.current.onChange?.(detail.markdown, detail),
       onReady: (inst) => callbacksRef.current.onReady?.(inst),
       onFocus: () => callbacksRef.current.onFocus?.(),
@@ -194,4 +238,12 @@ export function useKremeEditor(
   return editor;
 }
 
-export type { KremeChangeEvent, KremeEditorInstance, KremeTheme, SlashCommandItem };
+export type {
+  KremeChangeEvent,
+  KremeEditorInstance,
+  KremeImageAttrs,
+  KremeImageUploadHandler,
+  KremeImageUploadResult,
+  KremeTheme,
+  SlashCommandItem,
+};

@@ -2,6 +2,10 @@ import { KremeEditor } from './core/editor';
 import type {
   KremeChangeEvent,
   KremeEditorInstance,
+  KremeImageAttrs,
+  KremeImageUploadErrorEvent,
+  KremeImageUploadHandler,
+  KremeImageUploadResult,
   KremeTheme,
   SlashCommandItem,
 } from './types';
@@ -17,6 +21,9 @@ export interface KremeSvelteActionParams {
   slashItems?: SlashCommandItem[];
   bubbleMenu?: boolean;
   minHeight?: string;
+  /** Custom image upload handler (e.g. AJAX). Defaults to base64 Data URL when omitted. */
+  onImageUpload?: KremeImageUploadHandler;
+  onImageUploadError?: (error: Error, file: File) => void;
   onChange?: (markdown: string, detail: KremeChangeEvent) => void;
   onReady?: (editor: KremeEditorInstance) => void;
   onFocus?: () => void;
@@ -51,6 +58,15 @@ export function kremeEditor(
     slashItems: params.slashItems,
     bubbleMenu: params.bubbleMenu ?? true,
     minHeight: params.minHeight,
+    onImageUpload: params.onImageUpload,
+    onImageUploadError: (error, file) => {
+      params.onImageUploadError?.(error, file);
+      node.dispatchEvent(
+        new CustomEvent<KremeImageUploadErrorEvent>('kremeimageuploaderror', {
+          detail: { error, file },
+        }),
+      );
+    },
     onChange: (detail) => {
       params.onChange?.(detail.markdown, detail);
       node.dispatchEvent(new CustomEvent<KremeChangeEvent>('kremechange', { detail }));
@@ -88,6 +104,10 @@ export function kremeEditor(
 
       if (nextParams.minHeight !== undefined && nextParams.minHeight !== prev.minHeight) {
         editor.rootElement.style.setProperty('--kreme-min-height', nextParams.minHeight);
+      }
+
+      if (nextParams.onImageUpload !== prev.onImageUpload) {
+        editor.setImageUploadHandler(nextParams.onImageUpload);
       }
     },
     destroy() {
@@ -143,4 +163,13 @@ export function createKremeStore(initialValue = ''): KremeSvelteStore {
 }
 
 export { KremeEditor };
-export type { KremeChangeEvent, KremeEditorInstance, KremeTheme, SlashCommandItem };
+export type {
+  KremeChangeEvent,
+  KremeEditorInstance,
+  KremeImageAttrs,
+  KremeImageUploadErrorEvent,
+  KremeImageUploadHandler,
+  KremeImageUploadResult,
+  KremeTheme,
+  SlashCommandItem,
+};

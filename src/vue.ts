@@ -11,6 +11,10 @@ import { KremeEditor } from './core/editor';
 import type {
   KremeChangeEvent,
   KremeEditorInstance,
+  KremeImageAttrs,
+  KremeImageUploadErrorEvent,
+  KremeImageUploadHandler,
+  KremeImageUploadResult,
   KremeTheme,
   SlashCommandItem,
 } from './types';
@@ -54,6 +58,10 @@ export const KremeMdEditor = defineComponent({
       type: String,
       default: undefined,
     },
+    onImageUpload: {
+      type: Function as PropType<KremeImageUploadHandler>,
+      default: undefined,
+    },
   },
   emits: {
     'update:modelValue': (_markdown: string) => true,
@@ -61,6 +69,7 @@ export const KremeMdEditor = defineComponent({
     ready: (_editor: KremeEditorInstance) => true,
     focus: () => true,
     blur: () => true,
+    'image-upload-error': (_detail: KremeImageUploadErrorEvent) => true,
   },
   setup(props, { emit, expose }) {
     const hostRef = ref<HTMLDivElement | null>(null);
@@ -80,6 +89,10 @@ export const KremeMdEditor = defineComponent({
         slashItems: props.slashItems,
         bubbleMenu: props.bubbleMenu,
         minHeight: props.minHeight,
+        onImageUpload: props.onImageUpload,
+        onImageUploadError: (error, file) => {
+          emit('image-upload-error', { error, file });
+        },
         onChange: (detail) => {
           emit('update:modelValue', detail.markdown);
           emit('change', detail);
@@ -120,6 +133,13 @@ export const KremeMdEditor = defineComponent({
       },
     );
 
+    watch(
+      () => props.onImageUpload,
+      (next) => {
+        editor?.setImageUploadHandler(next);
+      },
+    );
+
     onBeforeUnmount(() => {
       editor?.destroy();
       editor = null;
@@ -131,6 +151,9 @@ export const KremeMdEditor = defineComponent({
         editor?.setMarkdown(markdown, options),
       getHTML: () => editor?.getHTML() ?? '',
       getJSON: () => editor?.getJSON() ?? null,
+      insertImage: (attrs: KremeImageAttrs) => editor?.insertImage(attrs),
+      uploadImage: (file: File) => editor?.uploadImage(file) ?? Promise.resolve(),
+      openImagePicker: () => editor?.openImagePicker(),
       focus: (position?: 'start' | 'end' | boolean) => editor?.focus(position),
       blur: () => editor?.blur(),
       getEditor: () => editor,
@@ -140,4 +163,13 @@ export const KremeMdEditor = defineComponent({
   },
 });
 
-export type { KremeChangeEvent, KremeEditorInstance, KremeTheme, SlashCommandItem };
+export type {
+  KremeChangeEvent,
+  KremeEditorInstance,
+  KremeImageAttrs,
+  KremeImageUploadErrorEvent,
+  KremeImageUploadHandler,
+  KremeImageUploadResult,
+  KremeTheme,
+  SlashCommandItem,
+};

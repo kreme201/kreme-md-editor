@@ -4,13 +4,20 @@ import Placeholder from '@tiptap/extension-placeholder';
 import TaskList from '@tiptap/extension-task-list';
 import TaskItem from '@tiptap/extension-task-item';
 import Highlight from '@tiptap/extension-highlight';
+import Image from '@tiptap/extension-image';
 import { markdownToHtml, jsonToMarkdown } from '../markdown';
 import { createSlashCommandExtension, DEFAULT_SLASH_ITEMS } from '../extensions/slash-command';
 import { BubbleMenuController } from '../extensions/bubble-menu';
+import {
+  createImageDropPasteExtension,
+  ImageUploadController,
+} from '../extensions/image-upload';
 import type {
   KremeEditorEventMap,
   KremeEditorInstance,
   KremeEditorOptions,
+  KremeImageAttrs,
+  KremeImageUploadHandler,
   KremeTheme,
 } from '../types';
 
@@ -22,6 +29,8 @@ export class KremeEditor implements KremeEditorInstance {
 
   private readonly contentEl: HTMLDivElement;
   private readonly bubbleMenu?: BubbleMenuController;
+  private readonly imageUpload: ImageUploadController;
+  private imageUploadHandler?: KremeImageUploadHandler;
   private readonly listeners: {
     [K in keyof KremeEditorEventMap]: Set<Listener<KremeEditorEventMap[K]>>;
   } = {
@@ -29,6 +38,7 @@ export class KremeEditor implements KremeEditorInstance {
     ready: new Set(),
     focus: new Set(),
     blur: new Set(),
+    'image-upload-error': new Set(),
   };
 
   private theme: KremeTheme;
@@ -40,6 +50,8 @@ export class KremeEditor implements KremeEditorInstance {
     }
 
     this.theme = options.theme ?? 'light';
+    this.imageUploadHandler = options.onImageUpload;
+
     this.rootElement = document.createElement('div');
     this.rootElement.className = 'kreme-editor';
     this.rootElement.dataset.theme = this.theme;
@@ -56,6 +68,10 @@ export class KremeEditor implements KremeEditorInstance {
     if (options.onReady) this.listeners.ready.add(options.onReady);
     if (options.onFocus) this.listeners.focus.add(options.onFocus);
     if (options.onBlur) this.listeners.blur.add(options.onBlur);
+    if (options.onImageUploadError) {
+      const errHandler = options.onImageUploadError;
+      this.listeners['image-upload-error'].add(({ error, file }) => errHandler(error, file));
+    }
 
     const extensions: Extensions = [
       StarterKit.configure({
@@ -72,6 +88,15 @@ export class KremeEditor implements KremeEditorInstance {
       }),
       Highlight.configure({
         multicolor: false,
+      }),
+      Image.configure({
+        allowBase64: true,
+        inline: false,
+      }),
+      createImageDropPasteExtension({
+        onFiles: (files, insertPos) => {
+          void this.imageUpload.uploadFiles(files, insertPos);
+        },
       }),
       Placeholder.configure({
         placeholder: ({ node }) => {
@@ -117,6 +142,15 @@ export class KremeEditor implements KremeEditorInstance {
       },
       onBlur: () => {
         this.emit('blur', undefined);
+      },
+    });
+
+    this.imageUpload = new ImageUploadController({
+      editor: this.tiptap,
+      container: this.rootElement,
+      getUploadHandler: () => this.imageUploadHandler,
+      onError: (error, file) => {
+        this.emit('image-upload-error', { error, file });
       },
     });
 
@@ -169,6 +203,22 @@ export class KremeEditor implements KremeEditorInstance {
     this.lastMarkdown = this.getMarkdown();
   }
 
+  public insertImage(attrs: KremeImageAttrs): void {
+    this.imageUpload.insertImage(attrs);
+  }
+
+  public uploadImage(file: File): Promise<void> {
+    return this.imageUpload.uploadFile(file);
+  }
+
+  public openImagePicker(): void {
+    this.imageUpload.openFilePicker();
+  }
+
+  public setImageUploadHandler(handler: KremeImageUploadHandler | undefined): void {
+    this.imageUploadHandler = handler;
+  }
+
   public setTheme(theme: KremeTheme): void {
     this.theme = theme;
     this.rootElement.dataset.theme = theme;
@@ -182,6 +232,7 @@ export class KremeEditor implements KremeEditorInstance {
     this.tiptap.setEditable(editable, false);
     if (!editable) {
       this.bubbleMenu?.hide();
+      this.imageUpload.closePopover();
     }
   }
 
@@ -224,11 +275,13 @@ export class KremeEditor implements KremeEditorInstance {
 
   public destroy(): void {
     this.bubbleMenu?.destroy();
+    this.imageUpload.destroy();
     this.tiptap.destroy();
     this.rootElement.remove();
     this.listeners.change.clear();
     this.listeners.ready.clear();
     this.listeners.focus.clear();
     this.listeners.blur.clear();
+    this.listeners['image-upload-error'].clear();
   }
 }

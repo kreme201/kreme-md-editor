@@ -1,7 +1,21 @@
 import type { JSONContent } from '@tiptap/core';
 import { KremeEditor } from './core/editor';
+import { fileToDataUrl } from './extensions/image-upload';
 import editorCss from './styles/editor.css?inline';
-import type { KremeChangeEvent, KremeTheme, SlashCommandItem } from './types';
+import type {
+  KremeChangeEvent,
+  KremeImageAttrs,
+  KremeImageUploadErrorEvent,
+  KremeImageUploadHandler,
+  KremeImageUploadResult,
+  KremeTheme,
+  SlashCommandItem,
+} from './types';
+
+export interface KremeWebComponentImageUploadDetail {
+  file: File;
+  insert: (result: string | KremeImageUploadResult) => void;
+}
 
 export class KremeMdEditorElement extends HTMLElement {
   public static get observedAttributes(): string[] {
@@ -13,6 +27,7 @@ export class KremeMdEditorElement extends HTMLElement {
   private editorInstance: KremeEditor | null = null;
   private _value = '';
   private _slashItems?: SlashCommandItem[];
+  private _onImageUpload?: KremeImageUploadHandler;
   private syncingFromEditor = false;
 
   constructor() {
@@ -25,6 +40,41 @@ export class KremeMdEditorElement extends HTMLElement {
     this.mountEl = document.createElement('div');
     this.shadow.appendChild(styleEl);
     this.shadow.appendChild(this.mountEl);
+  }
+
+  private createUploadBridge(): KremeImageUploadHandler {
+    return async (file: File) => {
+      if (this._onImageUpload) {
+        return this._onImageUpload(file);
+      }
+
+      const uploadEvent = new CustomEvent<KremeWebComponentImageUploadDetail>('image-upload', {
+        detail: {
+          file,
+          insert: (result) => {
+            if (typeof result === 'string') {
+              this.insertImage({ src: result, alt: file.name });
+            } else if (result?.src) {
+              this.insertImage({
+                src: result.src,
+                alt: result.alt ?? file.name,
+                title: result.title,
+              });
+            }
+          },
+        },
+        bubbles: true,
+        composed: true,
+        cancelable: true,
+      });
+
+      const shouldUseDefault = this.dispatchEvent(uploadEvent);
+      if (!shouldUseDefault) {
+        return null;
+      }
+
+      return fileToDataUrl(file);
+    };
   }
 
   public connectedCallback(): void {
@@ -46,6 +96,16 @@ export class KremeMdEditorElement extends HTMLElement {
       minHeight,
       autofocus,
       slashItems: this._slashItems,
+      onImageUpload: this.createUploadBridge(),
+      onImageUploadError: (error, file) => {
+        this.dispatchEvent(
+          new CustomEvent<KremeImageUploadErrorEvent>('image-upload-error', {
+            detail: { error, file },
+            bubbles: true,
+            composed: true,
+          }),
+        );
+      },
       onChange: (detail: KremeChangeEvent) => {
         this.syncingFromEditor = true;
         this._value = detail.markdown;
@@ -147,6 +207,14 @@ export class KremeMdEditorElement extends HTMLElement {
     this._slashItems = items;
   }
 
+  public get onImageUpload(): KremeImageUploadHandler | undefined {
+    return this._onImageUpload;
+  }
+
+  public set onImageUpload(handler: KremeImageUploadHandler | undefined) {
+    this._onImageUpload = handler;
+  }
+
   public get editor(): KremeEditor | null {
     return this.editorInstance;
   }
@@ -168,6 +236,18 @@ export class KremeMdEditorElement extends HTMLElement {
     return this.editorInstance?.getJSON() ?? null;
   }
 
+  public insertImage(attrs: KremeImageAttrs): void {
+    this.editorInstance?.insertImage(attrs);
+  }
+
+  public uploadImage(file: File): Promise<void> {
+    return this.editorInstance?.uploadImage(file) ?? Promise.resolve();
+  }
+
+  public openImagePicker(): void {
+    this.editorInstance?.openImagePicker();
+  }
+
   public focus(options?: FocusOptions): void {
     super.focus(options);
     this.editorInstance?.focus();
@@ -183,4 +263,12 @@ export function defineKremeEditor(tagName = 'kreme-md-editor'): void {
 // Auto-register when imported in a browser environment
 defineKremeEditor();
 
-export type { KremeChangeEvent, KremeTheme, SlashCommandItem };
+export type {
+  KremeChangeEvent,
+  KremeImageAttrs,
+  KremeImageUploadErrorEvent,
+  KremeImageUploadHandler,
+  KremeImageUploadResult,
+  KremeTheme,
+  SlashCommandItem,
+};

@@ -44,6 +44,8 @@ const mdTextarea = document.getElementById('markdown-output') as HTMLTextAreaEle
 
 const btnVanilla = document.getElementById('mode-vanilla') as HTMLButtonElement;
 const btnWc = document.getElementById('mode-wc') as HTMLButtonElement;
+const btnImageMode = document.getElementById('toggle-image-mode') as HTMLButtonElement;
+const btnInsertImage = document.getElementById('insert-image') as HTMLButtonElement;
 const btnReadOnly = document.getElementById('toggle-readonly') as HTMLButtonElement;
 const btnToggleMd = document.getElementById('toggle-markdown') as HTMLButtonElement;
 const btnTheme = document.getElementById('toggle-theme') as HTMLButtonElement;
@@ -53,10 +55,20 @@ const btnApply = document.getElementById('apply-md') as HTMLButtonElement;
 let mode: 'vanilla' | 'wc' = 'vanilla';
 let theme: KremeTheme = 'light';
 let readOnly = false;
+let useAjaxUpload = false;
 let currentMarkdown = INITIAL_MARKDOWN;
 
 let vanillaEditor: KremeEditor | null = null;
 let wcElement: KremeMdEditorElement | null = null;
+
+async function mockAjaxUpload(file: File): Promise<{ src: string; alt: string }> {
+  // Simulate an async AJAX upload and return an object URL in the local demo
+  await new Promise((r) => setTimeout(r, 600));
+  return {
+    src: URL.createObjectURL(file),
+    alt: `${file.name} (AJAX)`,
+  };
+}
 
 function mountActiveEditor() {
   vanillaEditor?.destroy();
@@ -72,6 +84,7 @@ function mountActiveEditor() {
       theme,
       editable: !readOnly,
       minHeight: '460px',
+      onImageUpload: useAjaxUpload ? mockAjaxUpload : undefined,
       onChange: ({ markdown }) => {
         currentMarkdown = markdown;
         if (document.activeElement !== mdTextarea) {
@@ -88,6 +101,7 @@ function mountActiveEditor() {
     if (readOnly) {
       el.setAttribute('readonly', '');
     }
+    el.onImageUpload = useAjaxUpload ? mockAjaxUpload : undefined;
     el.value = currentMarkdown;
     el.addEventListener('change', (ev) => {
       const custom = ev as CustomEvent<{ markdown: string }>;
@@ -117,6 +131,25 @@ btnWc.addEventListener('click', () => {
   btnWc.classList.add('is-active');
   btnVanilla.classList.remove('is-active');
   mountActiveEditor();
+});
+
+btnImageMode.addEventListener('click', () => {
+  useAjaxUpload = !useAjaxUpload;
+  btnImageMode.textContent = useAjaxUpload ? '이미지: AJAX 콜백(Mock)' : '이미지: Base64 기본';
+  btnImageMode.classList.toggle('is-active', useAjaxUpload);
+  const handler = useAjaxUpload ? mockAjaxUpload : undefined;
+  vanillaEditor?.setImageUploadHandler(handler);
+  if (wcElement) {
+    wcElement.onImageUpload = handler;
+  }
+});
+
+btnInsertImage.addEventListener('click', () => {
+  if (vanillaEditor) {
+    vanillaEditor.openImagePicker();
+  } else if (wcElement) {
+    wcElement.openImagePicker();
+  }
 });
 
 btnReadOnly.addEventListener('click', () => {

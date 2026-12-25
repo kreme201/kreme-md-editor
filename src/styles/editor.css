@@ -293,6 +293,21 @@
   margin: 1.25em 0;
 }
 
+/* Images */
+.kreme-editor-content .ProseMirror img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0.9em 0;
+  border-radius: 6px;
+  border: 1px solid var(--kreme-border);
+}
+
+.kreme-editor-content .ProseMirror img.ProseMirror-selectednode {
+  outline: 2px solid var(--kreme-accent);
+  outline-offset: 2px;
+}
+
 /* ==========================================================================
    Slash Command Menu
    ========================================================================== */
@@ -597,4 +612,126 @@
 .kreme-bubble-link-apply:hover {
   background: var(--kreme-accent);
   opacity: 0.9;
+}
+
+/* ==========================================================================
+   Image Insert Popover & Upload Toast
+   ========================================================================== */
+.kreme-image-popover {
+  position: absolute;
+  z-index: 65;
+  width: 310px;
+  padding: 12px;
+  background: var(--kreme-popover-bg);
+  border: 1px solid var(--kreme-popover-border);
+  border-radius: 8px;
+  box-shadow: var(--kreme-popover-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kreme-image-popover[hidden] {
+  display: none;
+}
+
+.kreme-image-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px dashed var(--kreme-border);
+  border-radius: 6px;
+  background: var(--kreme-surface);
+  color: var(--kreme-text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 100ms ease, background-color 100ms ease;
+}
+
+.kreme-image-upload-btn:hover {
+  border-color: var(--kreme-accent);
+  background: var(--kreme-hover);
+}
+
+.kreme-image-upload-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.kreme-image-popover-divider {
+  font-size: 11px;
+  color: var(--kreme-text-muted);
+  text-align: center;
+}
+
+.kreme-image-url-form {
+  display: flex;
+  gap: 6px;
+}
+
+.kreme-image-url-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 32px;
+  padding: 0 9px;
+  border: 1px solid var(--kreme-border);
+  border-radius: 6px;
+  background: var(--kreme-bg);
+  color: var(--kreme-text);
+  font-family: inherit;
+  font-size: 12.5px;
+  outline: none;
+}
+
+.kreme-image-url-input:focus {
+  border-color: var(--kreme-accent);
+}
+
+.kreme-image-url-submit {
+  flex: 0 0 auto;
+  height: 32px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 6px;
+  background: var(--kreme-accent);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.kreme-image-url-submit:hover {
+  opacity: 0.9;
+}
+
+.kreme-image-popover-hint {
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--kreme-text-muted);
+}
+
+.kreme-upload-toast {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 70;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--kreme-popover-border);
+  background: var(--kreme-popover-bg);
+  color: var(--kreme-text);
+  font-size: 12px;
+  font-weight: 500;
+  box-shadow: var(--kreme-popover-shadow);
+}
+
+.kreme-upload-toast[hidden] {
+  display: none;
 }
