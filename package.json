@@ -1,6 +1,6 @@
 {
   "name": "kreme-md-editor",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Notion-style, framework-agnostic Markdown editor with Vanilla JS core, Web Component, React, and Vue adapters",
   "type": "module",
   "license": "MIT",
